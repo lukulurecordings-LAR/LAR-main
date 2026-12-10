@@ -1,5 +1,6 @@
 // Consolidated website component recovered from the approved HTML design.
 import React from "react";
+import { SoundDemo } from "../components/SoundDemo";
 import "./academy-website.css";
 export function AcademyWebsite() {
     const [course, setCourse] = React.useState('Music Production');
@@ -11,11 +12,8 @@ export function AcademyWebsite() {
     const [status, setStatus] = React.useState('');
     const [selectedPlan, setSelectedPlan] = React.useState('Help me choose');
     const [reviewing, setReviewing] = React.useState(false);
-    const [audioStatus, setAudioStatus] = React.useState('');
     const menuRef = React.useRef(null);
     const nameRef = React.useRef(null);
-    const [activePad, setActivePad] = React.useState('');
-    const audioRef = React.useRef(null);
     const formRef = React.useRef(null);
     function goToApply() { document.getElementById('apply')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); nameRef.current?.focus({ preventScroll: true }); }
     function choose(value) { setCourse(value); setReviewing(false); goToApply(); }
@@ -36,35 +34,6 @@ export function AcademyWebsite() {
     catch {
         setReviewing(true);
         setStatus('Clipboard unavailable. Select the text in the review box or download your draft.');
-    } }
-    function play(kind) { try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx)
-            throw new Error();
-        const ctx = audioRef.current || (audioRef.current = new Ctx());
-        if (ctx.state === 'suspended')
-            ctx.resume();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        const tones = { Kick: [145, 48, .35], Bass: [110, 55, .6], Chord: [261.63, 261.63, .8], Pluck: [440, 330, .35] };
-        const [start, end, duration] = tones[kind];
-        osc.type = kind === 'Bass' ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(start, now);
-        osc.frequency.exponentialRampToValueAtTime(end, now + duration);
-        gain.gain.setValueAtTime(0, now);
-        gain.gain.linearRampToValueAtTime(.22, now + .012);
-        gain.gain.exponentialRampToValueAtTime(.001, now + duration);
-        osc.start(now);
-        osc.stop(now + duration + .02);
-        setAudioStatus(`Playing ${kind.toLowerCase()} sound.`);
-        setActivePad(kind);
-        setTimeout(() => setActivePad(''), 400);
-    }
-    catch {
-        setAudioStatus('Audio preview is unavailable in this browser. Please try opening this file in Chrome or another browser.');
     } }
     const subjects = ['Production foundations', 'Drums, rhythm & beat making', 'Chords, melody & bass', 'Recording, sampling & sound design', 'Arrangement & automation', 'Mixing, mastering & exporting'];
     const business = ['Music industry foundations', 'Copyright, ownership & split sheets', 'Royalties & registrations', 'Metadata & distribution', 'Beat licensing & agreements', 'Release planning & promotion'];
@@ -195,14 +164,7 @@ export function AcademyWebsite() {
                                 "Try it yourself."),
                             React.createElement("p", null, "Explore this simple browser sound demo. Our full DAW simulator is in development to support more hands-on practice alongside notes, quizzes and production exercises."),
                             React.createElement("span", { className: "lc-status" }, "Full DAW simulator \u00B7 In development")),
-                        React.createElement("div", { className: "lc-pads" },
-                            React.createElement("p", { className: "lc-kicker" }, "SOUND DEMO \u00B7 TAP TO LISTEN"),
-                            React.createElement("div", null, ['Kick', 'Bass', 'Chord', 'Pluck'].map((x, i) => React.createElement("button", { "aria-label": `Play ${x.toLowerCase()} tone`, className: activePad === x ? 'is-playing' : '', onClick: () => play(x), key: x },
-                                React.createElement("span", { className: 'lc-pad-dot lc-pad-' + i }),
-                                React.createElement("strong", null, x),
-                                React.createElement("span", null, "Synthesised tone \u2197")))),
-                            React.createElement("p", { className: "lc-small" }, "A small audio demonstration, not the full DAW simulator."),
-                            React.createElement("p", { className: "lc-small", role: "status" }, audioStatus))))),
+                        React.createElement(SoundDemo))))),
             React.createElement("section", { id: "pricing", className: "lc-section lc-shell" },
                 React.createElement("header", { className: "lc-section-head" },
                     React.createElement("p", { className: "lc-kicker" }, "03 / MEMBERSHIP OPTIONS \u00B7 ZAR"),
