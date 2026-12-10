@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /student/
+
+Sitemap: https://www.lukuluacademy.com/sitemap.xml
