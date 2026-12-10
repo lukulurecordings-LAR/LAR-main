@@ -23,8 +23,13 @@ The simulator currently declares its audio engine disabled in appConfig. This in
 Node 24; `npm ci`; `npm run check`; `node scripts/test-student-access.mjs`.
 Use `npx vercel dev` for backend testing. Plain Vite serves frontend previews only.
 
-## Production status at inspection
-The Vercel project had no configured environment variables and its latest deployment attempt was canceled. This update is prepared for review; activation needs the settings and migration above. Do not treat the HTML preview as a secure student portal.
+## Production readiness and domain checks
+
+A Vercel deployment marked Ready confirms that a deployment was built, not that student authentication, email delivery, database access, billing or the custom domain is fully operational. Re-check the current Vercel environment variables and Supabase project before enabling student access; do not rely on an earlier dashboard snapshot.
+
+The intended public canonical domain is `https://lukuluacademy.com/`. Confirm that the apex and `www` domains are assigned to this Vercel project and that their DNS records match the exact values shown in Vercel. A site-builder holding page or a different hosting provider appearing at the domain means the domain is not yet serving this app. Do not change DNS blindly or publish based on a Ready badge alone.
+
+The production branch identified during this review is `academy-student-hub-20261107` at commit `16836a9d07c1299f900afb54bd95e4aa58ee8820`. Make follow-up code changes on a separate review branch, run the full checks, inspect a Preview deployment, and verify the domain and student-authentication setup before merging anything into the production branch.
 
 ## Operations
 Periodically delete expired student_lab_sessions through a trusted database maintenance job. The lab-cookie permission window is 15 minutes; entitlement revocation is checked on every asset request. Already-loaded client code and downloaded resources cannot be recalled. Simulator assets contain no secrets or student records.
